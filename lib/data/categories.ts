@@ -73,6 +73,14 @@ export const categories: Category[] = [
     description: "即食卤味、烧腊、凉菜",
     emoji: "🍱",
   },
+  {
+    id: "cat-bakery",
+    slug: "bakery",
+    name: "面包糕点",
+    nameJa: "",
+    description: "餐包、麻薯面包和糕点",
+    emoji: "🥐",
+  },
 ];
 
 export function getCategoryBySlug(slug: string): Category | undefined {

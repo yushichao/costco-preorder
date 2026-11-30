@@ -7,7 +7,8 @@ export type CategorySlug =
   | "seasonings"
   | "seafood"
   | "fruits"
-  | "prepared-food";
+  | "prepared-food"
+  | "bakery";
 
 export interface Category {
   id: string;

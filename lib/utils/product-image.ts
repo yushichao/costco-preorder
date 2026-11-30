@@ -10,6 +10,7 @@ const categoryGradients: Record<CategorySlug, string> = {
   seafood: "from-cyan-100 via-sky-50 to-blue-100",
   fruits: "from-lime-100 via-yellow-50 to-orange-100",
   "prepared-food": "from-red-100 via-orange-50 to-amber-100",
+  bakery: "from-amber-100 via-orange-50 to-yellow-100",
 };
 
 const categoryEmojis: Record<CategorySlug, string> = {
@@ -22,6 +23,7 @@ const categoryEmojis: Record<CategorySlug, string> = {
   seafood: "🦐",
   fruits: "🍎",
   "prepared-food": "🍱",
+  bakery: "🥐",
 };
 
 export function getProductGradient(categorySlug: CategorySlug): string {

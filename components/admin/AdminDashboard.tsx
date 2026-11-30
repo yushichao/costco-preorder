@@ -45,6 +45,7 @@ const productFilterCategories: { value: CategorySlug; label: string }[] = [
   { value: "seasonings", label: "调味料" },
   { value: "seafood", label: "海鲜" },
   { value: "prepared-food", label: "熟食" },
+  { value: "bakery", label: "面包糕点" },
 ];
 
 const emptyProduct: Omit<Product, "id"> = {

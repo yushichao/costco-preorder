@@ -11,6 +11,7 @@ const categorySlugs = new Set<CategorySlug>([
   "seafood",
   "fruits",
   "prepared-food",
+  "bakery",
 ]);
 
 export function parseProductInput(value: unknown): Omit<Product, "id"> | null {

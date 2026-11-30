@@ -7,7 +7,7 @@ export function CategoryGrid() {
       <div className="flex items-end justify-between">
         <h2 className="text-2xl font-semibold tracking-tight">商品分类</h2>
       </div>
-      <div className="grid grid-cols-3 gap-2.5 sm:gap-3 lg:grid-cols-9">
+      <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-5 sm:gap-3 xl:grid-cols-10">
         {categories.map((category) => (
           <Link
             key={category.id}
