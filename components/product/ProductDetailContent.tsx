@@ -56,7 +56,6 @@ export function ProductDetailContent({ id }: { id: string }) {
             <h1 className="text-2xl font-semibold text-stone-900 sm:text-3xl">
               {product.name}
             </h1>
-            <p className="text-lg text-stone-500">{product.nameJa}</p>
           </div>
           <div className="space-y-1">
             <p className="text-3xl font-semibold text-stone-900">

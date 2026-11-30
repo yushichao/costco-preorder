@@ -4,6 +4,8 @@ import { requireAdmin } from "@/lib/auth/admin";
 import { listOrders } from "@/lib/db/orders";
 import { listAllProducts } from "@/lib/db/products";
 
+import { formatTokyoCutoff, getPreorderSettings } from "@/lib/preorder";
+
 export const metadata: Metadata = {
   title: "管理后台 | Costco 代买",
   description: "管理商品与顾客订单。",
@@ -11,15 +13,17 @@ export const metadata: Metadata = {
 
 export default async function AdminPage() {
   await requireAdmin();
-  const [initialOrders, initialProducts] = await Promise.all([
+  const [initialOrders, initialProducts, settings] = await Promise.all([
     listOrders(),
     listAllProducts(),
+    getPreorderSettings(),
   ]);
 
   return (
     <AdminDashboard
       initialOrders={initialOrders}
       initialProducts={initialProducts}
+      preorderSettings={{ ...settings, cutoff: formatTokyoCutoff(settings.cutoff) }}
     />
   );
 }

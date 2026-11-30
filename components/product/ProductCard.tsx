@@ -19,7 +19,6 @@ export function ProductCard({ product }: ProductCardProps) {
               {product.name}
             </h3>
           </Link>
-          <p className="text-sm text-stone-500">{product.nameJa}</p>
         </div>
         <div className="mt-auto flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">

@@ -1,12 +1,12 @@
-import { getPreorderSettings } from "@/lib/preorder";
+import { getPreorderSettings, isPreorderOpen } from "@/lib/preorder";
 import { createOrder } from "@/lib/db/orders";
 import { parseCheckoutFormData } from "@/lib/validation";
 
 export async function POST(request: Request) {
-  if (!getPreorderSettings().isOpen) {
-    return Response.json({ error: "本批代买暂停接单" }, { status: 409 });
-  }
   try {
+    if (!isPreorderOpen(await getPreorderSettings())) {
+      return Response.json({ error: "本批代买暂停接单" }, { status: 409 });
+    }
     const body: unknown = await request.json();
     if (!body || typeof body !== "object") {
       return Response.json({ error: "订单内容无效" }, { status: 400 });

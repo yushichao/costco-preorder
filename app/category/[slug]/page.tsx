@@ -52,7 +52,6 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
             <h1 className="text-2xl font-semibold text-stone-900 sm:text-3xl">
               {category.name}
             </h1>
-            <p className="text-stone-500">{category.nameJa}</p>
           </div>
         </div>
         <p className="max-w-xl text-sm leading-relaxed text-stone-600">

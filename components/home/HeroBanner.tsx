@@ -1,7 +1,9 @@
-import { getPreorderSettings } from "@/lib/preorder";
+import { getPreorderSettings, isPreorderOpen } from "@/lib/preorder";
 
-export function HeroBanner() {
-  const { cutoff, isOpen, pickup } = getPreorderSettings();
+export async function HeroBanner() {
+  const settings = await getPreorderSettings();
+  const { cutoff, pickup } = settings;
+  const isOpen = isPreorderOpen(settings);
   const deadline = cutoff?.toLocaleString("zh-CN", {
     month: "long", day: "numeric", weekday: "short",
     hour: "2-digit", minute: "2-digit", timeZone: "Asia/Tokyo",
@@ -24,7 +26,7 @@ export function HeroBanner() {
         </div>
         <div className="grid grid-cols-[5.5rem_1fr] gap-3 py-3">
           <dt className="text-[#405f50]">取货安排</dt>
-          <dd className="text-[#17382c]">{pickup || "下一批开放时公布"}</dd>
+          <dd className="whitespace-pre-line text-[#17382c]">{pickup || "下一批开放时公布"}</dd>
         </div>
       </dl>
     </section>

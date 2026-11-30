@@ -1,3 +1,4 @@
+import { isCostcoProductImage } from "@/lib/utils/product-image-url";
 import type { CategorySlug, CheckoutFormData, Product } from "@/lib/types";
 
 const categorySlugs = new Set<CategorySlug>([
@@ -34,6 +35,7 @@ export function parseProductInput(value: unknown): Omit<Product, "id"> | null {
     typeof input.active !== "boolean" ||
     !(
       imagePath === null ||
+      isCostcoProductImage(imagePath) ||
       (typeof imagePath === "string" &&
         /^products\/[0-9a-f-]{36}\.webp$/.test(imagePath))
     )

@@ -21,7 +21,6 @@ export function CategoryGrid() {
               <p className="text-sm font-semibold text-[#17382c]">
                 {category.name}
               </p>
-              <p className="text-xs text-[#496553]">{category.nameJa}</p>
             </div>
           </Link>
         ))}

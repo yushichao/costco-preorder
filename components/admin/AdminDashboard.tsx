@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { PreorderSettingsForm, type PreorderSettingsFields } from "@/components/admin/PreorderSettingsForm";
 import {
   useEffect,
   useMemo,
@@ -22,7 +23,7 @@ import { compressProductImage } from "@/lib/utils/compress-product-image";
 import { formatPrice } from "@/lib/utils/format";
 import { getProductImageUrl } from "@/lib/utils/product-image-url";
 
-type AdminTab = "orders" | "products";
+type AdminTab = "orders" | "products" | "preorder";
 type OrderFilter = "all" | OrderStatus;
 type ProductFilter = "all" | CategorySlug;
 
@@ -62,9 +63,11 @@ const emptyProduct: Omit<Product, "id"> = {
 export function AdminDashboard({
   initialOrders,
   initialProducts,
+  preorderSettings,
 }: {
   initialOrders: Order[];
   initialProducts: Product[];
+  preorderSettings: PreorderSettingsFields;
 }) {
   const [tab, setTab] = useState<AdminTab>("orders");
   const [orders, setOrders] = useState(initialOrders);
@@ -85,8 +88,8 @@ export function AdminDashboard({
             管理订单状态、商品信息、价格与可接单量。
           </p>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="flex rounded-full bg-stone-100 p-1">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap rounded-full bg-stone-100 p-1">
             <TabButton active={tab === "orders"} onClick={() => setTab("orders")}>
               订单（{orders.length}）
             </TabButton>
@@ -96,6 +99,9 @@ export function AdminDashboard({
             >
               商品（{products.length}）
             </TabButton>
+            <TabButton active={tab === "preorder"} onClick={() => setTab("preorder")}>
+              接单设置
+            </TabButton>
           </div>
           <form action={logout}>
             <LogoutButton />
@@ -103,11 +109,14 @@ export function AdminDashboard({
         </div>
       </header>
 
+      <div hidden={tab !== "preorder"} className="print:hidden">
+        <PreorderSettingsForm initial={preorderSettings} />
+      </div>
       {tab === "orders" ? (
         <OrderManager orders={orders} setOrders={setOrders} />
-      ) : (
+      ) : tab === "products" ? (
         <ProductManager products={products} setProducts={setProducts} />
-      )}
+      ) : null}
     </div>
   );
 }
@@ -483,7 +492,6 @@ function ProductManager({
                 <tr key={product.id}>
                   <td className="px-5 py-4">
                     <p className="font-medium text-stone-900">{product.name}</p>
-                    <p className="text-xs text-stone-400">{product.nameJa}</p>
                   </td>
                   <td className="px-5 py-4 text-stone-600">
                     {categories.find((item) => item.slug === product.categorySlug)
@@ -730,15 +738,9 @@ function ProductForm({
           </div>
         </div>
         <AdminInput
-          label="中文名称"
+          label="商品名称"
           value={formData.name}
           onChange={(value) => update("name", value)}
-          required
-        />
-        <AdminInput
-          label="日文名称"
-          value={formData.nameJa}
-          onChange={(value) => update("nameJa", value)}
           required
         />
         <AdminInput

@@ -29,7 +29,6 @@ export function CartItemRow({ item }: CartItemRowProps) {
             >
               {product.name}
             </Link>
-            <p className="text-sm text-stone-500">{product.nameJa}</p>
             <p className="mt-1 text-sm text-stone-400">
               {formatPrice(product.price)} / {product.unit}
             </p>
