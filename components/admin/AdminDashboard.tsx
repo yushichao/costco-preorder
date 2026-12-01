@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { RequestedProductsSummary } from "@/components/checkout/RequestedProductsSummary";
 import { PreorderSettingsForm, type PreorderSettingsFields } from "@/components/admin/PreorderSettingsForm";
 import {
   useEffect,
@@ -320,9 +321,10 @@ function OrderManager({
                 </div>
               ))}
               <div className="flex justify-between border-t border-stone-100 pt-2 font-semibold text-stone-900 print:border-stone-500 print:text-black">
-                <span>合计</span>
+                <span>{order.requestedProducts.length ? "已上架商品合计" : "合计"}</span>
                 <span>{formatPrice(order.total)}</span>
               </div>
+              <RequestedProductsSummary items={order.requestedProducts} />
             </div>
           </div>
         </article>

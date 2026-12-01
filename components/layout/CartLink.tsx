@@ -4,19 +4,20 @@ import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 
 export function CartLink() {
-  const { itemCount } = useCart();
+  const { itemCount, requestedProducts } = useCart();
+  const count = requestedProducts.reduce((sum, item) => sum + item.quantity, itemCount);
 
   return (
     <Link
       href="/cart"
       className="relative inline-flex min-h-11 items-center gap-2 rounded-md border border-slate-900/15 bg-white px-3 text-sm font-medium text-slate-900 hover:bg-[#eaf1e5]"
-      aria-label={`购物车，${itemCount} 件商品`}
+      aria-label={`购物车，${count} 件商品`}
     >
       <CartIcon />
       <span>购物车</span>
-      {itemCount > 0 ? (
+      {count > 0 ? (
         <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#24523c] px-1 text-xs font-medium text-white">
-          {itemCount > 99 ? "99+" : itemCount}
+          {count > 99 ? "99+" : count}
         </span>
       ) : null}
     </Link>

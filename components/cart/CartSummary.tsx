@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 
 export function CartSummary() {
-  const { total, itemCount } = useCart();
+  const { total, itemCount, requestedProducts } = useCart();
 
   return (
     <Card className="space-y-5">
@@ -17,10 +17,11 @@ export function CartSummary() {
           <dd>{formatPrice(total)}</dd>
         </div>
         <div className="flex justify-between border-t border-stone-100 pt-3 text-base font-semibold text-stone-900">
-          <dt>合计</dt>
+          <dt>{requestedProducts.length ? "已上架商品合计" : "合计"}</dt>
           <dd>{formatPrice(total)}</dd>
         </div>
       </dl>
+      {requestedProducts.length > 0 && <p className="text-sm text-stone-600">追加商品待确认价格与库存，暂不计价。</p>}
       <Button href="/checkout" size="lg" className="w-full">
         去结算
       </Button>

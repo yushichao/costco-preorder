@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { useCart } from "@/context/CartContext";
 import type { CheckoutFormData, Order } from "@/lib/types";
 import { formatPrice } from "@/lib/utils/format";
+import { RequestedProductsSummary } from "@/components/checkout/RequestedProductsSummary";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
@@ -18,7 +19,7 @@ const initialFormData: CheckoutFormData = {
 
 export function CheckoutForm() {
   const router = useRouter();
-  const { items, total } = useCart();
+  const { items, requestedProducts, total } = useCart();
   const [formData, setFormData] = useState<CheckoutFormData>(initialFormData);
   const [errors, setErrors] = useState<Partial<CheckoutFormData>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -54,6 +55,7 @@ export function CheckoutForm() {
             productId: item.product.id,
             quantity: item.quantity,
           })),
+          requestedProducts,
           formData,
         }),
       });
@@ -112,6 +114,7 @@ export function CheckoutForm() {
         />
       </div>
 
+      <RequestedProductsSummary items={requestedProducts} />
       <div className="space-y-4 rounded-3xl bg-white p-6 shadow-[0_2px_24px_rgba(0,0,0,0.06)] sm:p-8">
         <h2 className="text-lg font-semibold text-stone-900">预估金额</h2>
         <dl className="space-y-2 text-sm text-stone-600">
@@ -120,7 +123,7 @@ export function CheckoutForm() {
             <dd>{formatPrice(total)}</dd>
           </div>
           <div className="flex justify-between border-t border-stone-100 pt-2 text-base font-semibold text-stone-900">
-            <dt>合计</dt>
+            <dt>{requestedProducts.length ? "已上架商品合计" : "合计"}</dt>
             <dd>{formatPrice(total)}</dd>
           </div>
         </dl>
@@ -128,7 +131,7 @@ export function CheckoutForm() {
           type="submit"
           size="lg"
           className="w-full"
-          disabled={isSubmitting || items.length === 0}
+          disabled={isSubmitting || items.length + requestedProducts.length === 0}
         >
           {isSubmitting ? "提交中..." : "提交订单"}
         </Button>

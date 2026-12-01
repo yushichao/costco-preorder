@@ -5,6 +5,7 @@ import type {
   Order,
   OrderItem,
   OrderStatus,
+  RequestedProduct,
 } from "@/lib/types";
 
 interface OrderRow {
@@ -16,6 +17,7 @@ interface OrderRow {
   total: number;
   status: OrderStatus;
   created_at: Date;
+  requested_products: RequestedProduct[];
 }
 
 interface OrderItemRow {
@@ -40,6 +42,7 @@ interface ProductOrderRow {
 
 export interface CreateOrderInput {
   items: { productId: string; quantity: number }[];
+  requestedProducts: RequestedProduct[];
   formData: CheckoutFormData;
 }
 
@@ -59,6 +62,7 @@ function mapOrder(row: OrderRow, items: OrderItemRow[]): Order {
   return {
     id: row.id,
     items: items.map(mapOrderItem),
+    requestedProducts: row.requested_products,
     total: row.total,
     formData: {
       customerName: row.customer_name,
@@ -82,7 +86,7 @@ export async function createOrder(input: CreateOrderInput): Promise<Order> {
       );
     }
     const productIds = [...requestedItems.keys()];
-    const products = await transaction<ProductOrderRow[]>`
+    const products = productIds.length === 0 ? [] : await transaction<ProductOrderRow[]>`
       select id, name, name_ja, unit, price, stock
       from public.products
       where id = any(${productIds}) and active = true
@@ -116,13 +120,13 @@ export async function createOrder(input: CreateOrderInput): Promise<Order> {
       .toUpperCase()}`;
     const [orderRow] = await transaction<OrderRow[]>`
       insert into public.orders (
-        id, customer_name, phone, address, notes, total, status
+        id, customer_name, phone, address, notes, total, status, requested_products
       ) values (
         ${orderId}, ${input.formData.customerName}, ${input.formData.phone},
-        ${input.formData.address}, ${input.formData.notes}, ${total}, 'pending'
+        ${input.formData.address}, ${input.formData.notes}, ${total}, 'pending', ${transaction.json(input.requestedProducts.map(({name, quantity, details}) => ({name, quantity, details})))}
       )
       returning id, customer_name, phone, address, notes, total, status,
-        created_at
+        created_at, requested_products
     `;
 
     for (const line of lines) {
@@ -159,7 +163,7 @@ export async function createOrder(input: CreateOrderInput): Promise<Order> {
 export async function listOrders(): Promise<Order[]> {
   const sql = getSql();
   const orders = await sql<OrderRow[]>`
-    select id, customer_name, phone, address, notes, total, status, created_at
+    select id, customer_name, phone, address, notes, total, status, created_at, requested_products
     from public.orders
     order by created_at desc
   `;

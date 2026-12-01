@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
+import { RequestedProductsSummary } from "@/components/checkout/RequestedProductsSummary";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { useCart } from "@/context/CartContext";
@@ -73,11 +74,30 @@ function OrderSuccessContent() {
               <dd>{order.formData.customerName}</dd>
             </div>
             <div className="flex justify-between border-t border-stone-100 pt-2 font-semibold text-stone-900">
-              <dt>预估金额</dt>
+              <dt>{order.requestedProducts?.length ? "已上架商品预估金额" : "预估金额"}</dt>
               <dd>{formatPrice(order.total)}</dd>
             </div>
           </dl>
         ) : null}
+
+        {order && order.items.length > 0 && (
+          <section aria-labelledby="ordered-products-heading" className="rounded-2xl border border-stone-100 p-4 text-left">
+            <h2 id="ordered-products-heading" className="font-semibold text-stone-900">已上架商品明细</h2>
+            <ul className="mt-2 divide-y divide-stone-100">
+              {order.items.map((item, index) => (
+                <li key={index} className="flex justify-between gap-4 py-2 text-sm">
+                  <div className="min-w-0">
+                    <p className="break-words font-medium text-stone-900">{item.productName}</p>
+                    <p className="text-stone-600">{formatPrice(item.unitPrice)} × {item.quantity}</p>
+                  </div>
+                  <p className="shrink-0 font-medium text-stone-900">{formatPrice(item.subtotal)}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <RequestedProductsSummary items={order?.requestedProducts ?? []} />
 
         {displayOrderId && (
           <section aria-labelledby="paypay-heading" className="rounded-2xl border border-red-100 bg-red-50/60 p-4 text-left sm:p-5">

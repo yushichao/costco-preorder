@@ -1,5 +1,6 @@
 import { getPreorderSettings, isPreorderOpen } from "@/lib/preorder";
 import { createOrder } from "@/lib/db/orders";
+import { parseRequestedProducts } from "@/lib/requested-products";
 import { parseCheckoutFormData } from "@/lib/validation";
 
 export async function POST(request: Request) {
@@ -14,7 +15,11 @@ export async function POST(request: Request) {
     const input = body as Record<string, unknown>;
     const formData = parseCheckoutFormData(input.formData);
     const rawItems = input.items;
-    if (!formData || !Array.isArray(rawItems) || rawItems.length === 0) {
+    const requestedProducts = parseRequestedProducts(input.requestedProducts ?? []);
+    if (!requestedProducts) {
+      return Response.json({ error: "请检查追加商品的名称、数量或规格" }, { status: 400 });
+    }
+    if (!formData || !Array.isArray(rawItems) || rawItems.length + requestedProducts.length === 0) {
       return Response.json({ error: "订单内容无效" }, { status: 400 });
     }
     const items = rawItems.flatMap((value) => {
@@ -35,7 +40,7 @@ export async function POST(request: Request) {
       return Response.json({ error: "商品数量无效" }, { status: 400 });
     }
 
-    const order = await createOrder({ items, formData });
+    const order = await createOrder({ items, requestedProducts, formData });
     return Response.json(order, { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : "订单提交失败";

@@ -38,6 +38,12 @@ export interface CartItem {
   quantity: number;
 }
 
+export interface RequestedProduct {
+  name: string;
+  quantity: number;
+  details: string;
+}
+
 export interface CheckoutFormData {
   customerName: string;
   phone: string;
@@ -48,6 +54,7 @@ export interface CheckoutFormData {
 export interface Order {
   id: string;
   items: OrderItem[];
+  requestedProducts: RequestedProduct[];
   total: number;
   formData: CheckoutFormData;
   createdAt: string;

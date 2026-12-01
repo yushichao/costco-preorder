@@ -9,14 +9,19 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { CartItem, Product } from "@/lib/types";
+import type { CartItem, Product, RequestedProduct } from "@/lib/types";
+import { MAX_REQUESTED_PRODUCTS, parseRequestedProducts } from "@/lib/requested-products";
 import { calculateCartTotal } from "@/lib/utils/format";
 import { useProducts } from "@/context/ProductContext";
 
+const REQUESTS_STORAGE_KEY = "costco-preorder-cart-requests";
 const CART_STORAGE_KEY = "costco-preorder-cart";
 
 interface CartContextValue {
   items: CartItem[];
+  requestedProducts: RequestedProduct[];
+  addRequestedProduct: (product: RequestedProduct) => void;
+  removeRequestedProduct: (index: number) => void;
   itemCount: number;
   total: number;
   isHydrated: boolean;
@@ -44,14 +49,24 @@ function saveCartToStorage(items: CartItem[]): void {
   window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
 }
 
+function loadRequestedProducts(): RequestedProduct[] {
+  try {
+    return parseRequestedProducts(JSON.parse(window.localStorage.getItem(REQUESTS_STORAGE_KEY) ?? "[]")) ?? [];
+  } catch {
+    return [];
+  }
+}
+
 export function CartProvider({ children }: { children: ReactNode }) {
   const { products, isHydrated: productsHydrated } = useProducts();
   const [items, setItems] = useState<CartItem[]>([]);
+  const [requestedProducts, setRequestedProducts] = useState<RequestedProduct[]>([]);
   const [isHydrated, setIsHydrated] = useState(false);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
       setItems(loadCartFromStorage());
+      setRequestedProducts(loadRequestedProducts());
       setIsHydrated(true);
     });
     return () => window.cancelAnimationFrame(frame);
@@ -61,6 +76,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
     if (!isHydrated) return;
     saveCartToStorage(items);
   }, [isHydrated, items]);
+
+  useEffect(() => {
+    if (isHydrated) window.localStorage.setItem(REQUESTS_STORAGE_KEY, JSON.stringify(requestedProducts));
+  }, [isHydrated, requestedProducts]);
 
   useEffect(() => {
     if (!isHydrated || !productsHydrated) return;
@@ -145,14 +164,29 @@ export function CartProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const addRequestedProduct = useCallback((product: RequestedProduct) => {
+    setRequestedProducts((current) =>
+      current.length < MAX_REQUESTED_PRODUCTS ? [...current, product] : current,
+    );
+  }, []);
+
+  const removeRequestedProduct = useCallback((index: number) => {
+    setRequestedProducts((current) => current.filter((_, position) => position !== index));
+  }, []);
+
   const clearCart = useCallback(() => {
     saveCartToStorage([]);
+    window.localStorage.removeItem(REQUESTS_STORAGE_KEY);
     setItems([]);
+    setRequestedProducts([]);
   }, []);
 
   const value = useMemo<CartContextValue>(
     () => ({
       items,
+      requestedProducts,
+      addRequestedProduct,
+      removeRequestedProduct,
       itemCount: items.reduce((count, item) => count + item.quantity, 0),
       total: calculateCartTotal(items),
       isHydrated,
@@ -161,7 +195,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       updateQuantity,
       clearCart,
     }),
-    [items, isHydrated, addItem, removeItem, updateQuantity, clearCart],
+    [items, requestedProducts, isHydrated, addItem, removeItem, updateQuantity, clearCart, addRequestedProduct, removeRequestedProduct],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

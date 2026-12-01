@@ -8,15 +8,16 @@ import { useCart } from "@/context/CartContext";
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { items, isHydrated } = useCart();
+  const { items, requestedProducts, isHydrated } = useCart();
+  const itemCount = items.length + requestedProducts.length;
 
   useEffect(() => {
-    if (isHydrated && items.length === 0) {
+    if (isHydrated && itemCount === 0) {
       router.replace("/cart");
     }
-  }, [isHydrated, items.length, router]);
+  }, [isHydrated, itemCount, router]);
 
-  if (!isHydrated || items.length === 0) {
+  if (!isHydrated || itemCount === 0) {
     return null;
   }
 
