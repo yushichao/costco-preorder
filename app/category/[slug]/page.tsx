@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: CategoryPageProps) {
   }
 
   return {
-    title: `${category.name} | Costco 代买`,
+    title: `${category.name} | Costco 好物代买`,
     description: category.description,
   };
 }

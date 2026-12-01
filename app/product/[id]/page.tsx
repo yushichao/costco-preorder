@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: ProductPageProps) {
   }
 
   return {
-    title: `${product.name} | Costco 代买`,
+    title: `${product.name} | Costco 好物代买`,
     description: product.description,
   };
 }

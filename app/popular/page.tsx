@@ -2,8 +2,8 @@ import Link from "next/link";
 import { PopularProductList } from "@/components/product/PopularProductList";
 
 export const metadata = {
-  title: "人气商品 | Costco 代买",
-  description: "浏览 Costco 代买 的人气商品与热销商品。",
+  title: "人气商品 | Costco 好物代买",
+  description: "浏览 Costco 好物代买的人气商品与热销商品。",
 };
 
 export default function PopularProductsPage() {

@@ -49,7 +49,7 @@ export function parseProductInput(value: unknown): Omit<Product, "id"> | null {
     description: input.description.trim(),
     price: input.price,
     stock: input.stock,
-    categorySlug,
+    categorySlug: categorySlug === "fruits" ? "vegetables" : categorySlug,
     unit: input.unit.trim(),
     popular: Boolean(input.popular),
     active: input.active,

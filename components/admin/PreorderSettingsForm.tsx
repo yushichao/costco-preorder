@@ -28,7 +28,7 @@ export function PreorderSettingsForm({ initial }: { initial: PreorderSettingsFie
           开放接单
         </label>
         <label className="block text-sm font-medium">
-          截单时间（日本时间）
+          截单时间
           <input name="cutoff" type="datetime-local" className={inputClass} value={fields.cutoff}
             onChange={(event) => setFields({ ...fields, cutoff: event.currentTarget.value })} />
         </label>

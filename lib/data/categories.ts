@@ -4,9 +4,9 @@ export const categories: Category[] = [
   {
     id: "cat-vegetables",
     slug: "vegetables",
-    name: "蔬菜",
+    name: "蔬菜水果",
     nameJa: "野菜",
-    description: "新鲜蔬菜，每日配送",
+    description: "新鲜蔬菜与时令水果",
     emoji: "🥬",
   },
   {
@@ -56,14 +56,6 @@ export const categories: Category[] = [
     nameJa: "海鮮",
     description: "鲜鱼、虾蟹、贝类",
     emoji: "🦐",
-  },
-  {
-    id: "cat-fruits",
-    slug: "fruits",
-    name: "水果",
-    nameJa: "果物",
-    description: "新鲜时令水果",
-    emoji: "🍎",
   },
   {
     id: "cat-prepared-food",

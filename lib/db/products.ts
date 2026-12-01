@@ -24,7 +24,7 @@ function mapProduct(row: ProductRow): Product {
     description: row.description,
     price: row.price,
     stock: row.stock,
-    categorySlug: row.category_slug,
+    categorySlug: row.category_slug === "fruits" ? "vegetables" : row.category_slug,
     unit: row.unit,
     popular: row.popular,
     active: row.active,

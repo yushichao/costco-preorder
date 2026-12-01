@@ -36,9 +36,8 @@ const orderStatuses: { value: OrderStatus; label: string }[] = [
 ];
 
 const productFilterCategories: { value: CategorySlug; label: string }[] = [
-  { value: "vegetables", label: "蔬菜" },
+  { value: "vegetables", label: "蔬菜水果" },
   { value: "snacks", label: "零食" },
-  { value: "fruits", label: "水果" },
   { value: "frozen-food", label: "冷冻食品" },
   { value: "drinks", label: "饮料" },
   { value: "instant-noodles", label: "方便面" },

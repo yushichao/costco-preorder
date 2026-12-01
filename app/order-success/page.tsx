@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
@@ -7,6 +8,7 @@ import { Card } from "@/components/ui/Card";
 import { useCart } from "@/context/CartContext";
 import type { Order } from "@/lib/types";
 import { formatPrice } from "@/lib/utils/format";
+import paypayAvatar from "./paypay-avatar.jpg";
 
 
 function OrderSuccessContent() {
@@ -32,7 +34,7 @@ function OrderSuccessContent() {
   const displayOrderId = order?.id ?? orderId;
 
   return (
-    <div className="mx-auto max-w-lg px-4 py-16 sm:px-6 sm:py-24">
+    <div className="mx-auto max-w-lg px-4 py-8 sm:px-6 sm:py-14">
       <Card className="space-y-6 text-center">
         <div className="mx-auto flex h-18 w-18 items-center justify-center rounded-full bg-emerald-500 text-white shadow-lg shadow-emerald-200/70 ring-8 ring-emerald-50">
           <svg
@@ -76,6 +78,35 @@ function OrderSuccessContent() {
             </div>
           </dl>
         ) : null}
+
+        {displayOrderId && (
+          <section aria-labelledby="paypay-heading" className="rounded-2xl border border-red-100 bg-red-50/60 p-4 text-left sm:p-5">
+            <div className="flex items-start justify-between gap-3">
+              <h2 id="paypay-heading" className="font-semibold text-stone-900">PayPay 收款账号</h2>
+              <span className="text-right text-sm font-medium text-red-800">采购确认后再付款</span>
+            </div>
+            <div className="mt-4 flex items-center gap-4 rounded-xl bg-white p-3">
+              <Image
+                src={paypayAvatar}
+                alt="Yu 的 PayPay 头像"
+                width={56}
+                height={56}
+                className="size-14 shrink-0 rounded-full object-cover"
+              />
+              <dl className="min-w-0 space-y-1 text-sm">
+                <div className="flex flex-wrap items-baseline gap-x-2">
+                  <dt className="text-stone-600">收款名称</dt>
+                  <dd className="font-semibold text-stone-900">Yu</dd>
+                </div>
+                <div className="flex flex-wrap items-baseline gap-x-2">
+                  <dt className="text-stone-600">PayPay ID</dt>
+                  <dd className="select-all font-mono text-base font-semibold text-stone-900">yu_4444</dd>
+                </div>
+              </dl>
+            </div>
+            <p className="mt-3 text-sm text-stone-600">收到采购确认后，请核对收款名称和最终金额。</p>
+          </section>
+        )}
 
         <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:justify-center">
           <Button href="/" variant="primary">

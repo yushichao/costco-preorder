@@ -3,7 +3,7 @@ import { SiteLayout } from "@/components/layout/SiteLayout";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Costco 代买",
+  title: "Costco 好物代买",
   description:
     "浏览本批 Costco 商品并提交代买订单。",
 };

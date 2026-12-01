@@ -24,7 +24,7 @@ export async function updatePreorderSettings(
   const settings = { enabled, cutoff, pickup };
 
   if (rawCutoff && !cutoff) {
-    return { status: "error", message: "请输入有效的日本时间。" };
+    return { status: "error", message: "请输入有效的截单时间。" };
   }
   if (pickup.length > 500) {
     return { status: "error", message: "取货安排最多可填写 500 个字符。" };

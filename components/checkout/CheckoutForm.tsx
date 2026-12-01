@@ -108,7 +108,7 @@ export function CheckoutForm() {
           name="notes"
           value={formData.notes}
           onChange={(event) => updateField("notes", event.target.value)}
-          placeholder="如有特殊要求请在此注明（选填）"
+          placeholder="请注明楼栋（A、B 或 C 栋）和门牌号，例如 B 栋 305 室。"
         />
       </div>
 
