@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { OrderPurchaseEditor } from "@/components/admin/OrderPurchaseEditor";
 import { RequestedProductsSummary } from "@/components/checkout/RequestedProductsSummary";
 import { PreorderSettingsForm, type PreorderSettingsFields } from "@/components/admin/PreorderSettingsForm";
 import {
@@ -114,7 +115,7 @@ export function AdminDashboard({
         <PreorderSettingsForm initial={preorderSettings} />
       </div>
       {tab === "orders" ? (
-        <OrderManager orders={orders} setOrders={setOrders} />
+        <OrderManager orders={orders} setOrders={setOrders} products={products} setProducts={setProducts} />
       ) : tab === "products" ? (
         <ProductManager products={products} setProducts={setProducts} />
       ) : null}
@@ -162,7 +163,11 @@ function TabButton({
 function OrderManager({
   orders,
   setOrders,
+  products,
+  setProducts,
 }: {
+  products: Product[];
+  setProducts: React.Dispatch<React.SetStateAction<Product[]>>;
   orders: Order[];
   setOrders: React.Dispatch<React.SetStateAction<Order[]>>;
 }) {
@@ -189,7 +194,9 @@ function OrderManager({
   const procurement = new Map<string, { name: string; unit: string; quantity: number }>();
   for (const order of orders) {
     if (order.status !== "pending") continue;
-    for (const item of order.items) {
+    const items = order.purchase?.lines.map((line) => ({productId: line.productId, productName: line.name, unit: "", quantity: line.quantity})) ?? order.items;
+    for (const item of items) {
+      if (!item.quantity) continue;
       const key = JSON.stringify([item.productId, item.productName, item.unit]);
       const line = procurement.get(key);
       if (line) {
@@ -276,6 +283,7 @@ function OrderManager({
             <label className="flex items-center gap-2 text-sm text-stone-500 print:hidden">
               订单状态
               <select
+                disabled={order.status === "completed"}
                 value={order.status ?? "pending"}
                 onChange={(event) =>
                   void changeStatus(
@@ -286,7 +294,7 @@ function OrderManager({
                 className="rounded-xl border border-stone-200 bg-white px-3 py-2 font-medium text-stone-900 outline-none focus:border-stone-400"
               >
                 {orderStatuses.map((status) => (
-                  <option key={status.value} value={status.value}>
+                  <option key={status.value} value={status.value} disabled={Boolean(order.paidAt) && status.value === "cancelled"}>
                     {status.label}
                   </option>
                 ))}
@@ -321,12 +329,16 @@ function OrderManager({
                 </div>
               ))}
               <div className="flex justify-between border-t border-stone-100 pt-2 font-semibold text-stone-900 print:border-stone-500 print:text-black">
-                <span>{order.requestedProducts.length ? "已上架商品合计" : "合计"}</span>
+                <span>下单时预估金额</span>
                 <span>{formatPrice(order.total)}</span>
               </div>
               <RequestedProductsSummary items={order.requestedProducts} />
             </div>
           </div>
+          <OrderPurchaseEditor order={order} products={products} onSave={({stocks, ...update}) => {
+            setOrders((current) => current.map((item) => item.id === order.id ? {...item, ...update} : item));
+            setProducts((current) => current.map((item) => ({...item, stock: stocks[item.id] ?? item.stock})));
+          }} />
         </article>
       ))}
     </div>

@@ -51,6 +51,25 @@ export interface CheckoutFormData {
   notes: string;
 }
 
+export interface PurchaseInput {
+  missing?: boolean;
+  source: "original" | "requested" | "catalog" | "manual";
+  ref: string;
+  quantity: number;
+  unitPrice: number;
+}
+
+export interface PurchaseLine extends PurchaseInput {
+  productId: string | null;
+  name: string;
+}
+
+export interface OrderPurchase {
+  revision: number;
+  lines: PurchaseLine[];
+  total: number;
+}
+
 export interface Order {
   id: string;
   items: OrderItem[];
@@ -59,6 +78,8 @@ export interface Order {
   formData: CheckoutFormData;
   createdAt: string;
   status: OrderStatus;
+  purchase?: OrderPurchase | null;
+  paidAt?: string | null;
 }
 
 export interface OrderItem {

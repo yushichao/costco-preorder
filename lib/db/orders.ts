@@ -6,6 +6,7 @@ import type {
   OrderItem,
   OrderStatus,
   RequestedProduct,
+  OrderPurchase,
 } from "@/lib/types";
 
 interface OrderRow {
@@ -18,6 +19,8 @@ interface OrderRow {
   status: OrderStatus;
   created_at: Date;
   requested_products: RequestedProduct[];
+  purchase?: OrderPurchase | null;
+  paid_at?: Date | null;
 }
 
 interface OrderItemRow {
@@ -63,6 +66,8 @@ function mapOrder(row: OrderRow, items: OrderItemRow[]): Order {
     id: row.id,
     items: items.map(mapOrderItem),
     requestedProducts: row.requested_products,
+    purchase: row.purchase ?? null,
+    paidAt: row.paid_at?.toISOString() ?? null,
     total: row.total,
     formData: {
       customerName: row.customer_name,
@@ -163,7 +168,7 @@ export async function createOrder(input: CreateOrderInput): Promise<Order> {
 export async function listOrders(): Promise<Order[]> {
   const sql = getSql();
   const orders = await sql<OrderRow[]>`
-    select id, customer_name, phone, address, notes, total, status, created_at, requested_products
+    select id, customer_name, phone, address, notes, total, status, created_at, requested_products, purchase, paid_at
     from public.orders
     order by created_at desc
   `;
@@ -193,6 +198,8 @@ export async function updateOrderStatus(
   const sql = getSql();
   const result = await sql`
     update public.orders set status = ${status} where id = ${id}
+      and (status <> 'completed' or status = ${status})
+      and (paid_at is null or ${status} <> 'cancelled')
   `;
   return result.count > 0;
 }
