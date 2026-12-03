@@ -19,7 +19,7 @@ export function Footer() {
           </a>
         </nav>
         <p className="leading-relaxed text-stone-600">
-          Costco 好物代买是独立代买服务，与 Costco 官方无隶属关系。
+          邻里优选是独立代买服务，与 Costco 官方无隶属关系。
         </p>
       </div>
     </footer>
