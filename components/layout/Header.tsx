@@ -13,7 +13,10 @@ export function Header() {
             <span lang="en" className="text-[9px] font-semibold leading-tight tracking-wider sm:text-xs">NEIGHBOR SHOPPING SERVICE</span>
           </span>
         </Link>
-        <CartLink />
+        <div className="flex shrink-0 items-center gap-3 sm:gap-5">
+          <Link href="/my-orders" className="text-xs font-medium text-[#24523c] hover:underline sm:text-sm">查询订单</Link>
+          <CartLink />
+        </div>
       </div>
     </header>
   );

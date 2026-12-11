@@ -31,6 +31,9 @@ export function CheckoutForm() {
     if (!formData.customerName.trim()) {
       nextErrors.customerName = "请输入姓名";
     }
+    if (!/^[abc]\s*栋?\s*\d{1,5}$/i.test(formData.address.trim())) {
+      nextErrors.address = "请按 A1205 格式填写，例如 A1205、b1205 或 B 栋 1205";
+    }
     if (!formData.phone.trim()) {
       nextErrors.phone = "请输入电话号码";
     } else if (!/^[0-9+()\-\s]{8,20}$/.test(formData.phone.trim())) {
@@ -105,12 +108,24 @@ export function CheckoutForm() {
           error={errors.phone}
           required
         />
+        <Input
+          label="楼栋和门牌号"
+          name="address"
+          value={formData.address}
+          onChange={(event) => updateField("address", event.target.value)}
+          placeholder="例如 B1205"
+          error={errors.address}
+          maxLength={20}
+          aria-describedby="building-address-hint"
+          required
+        />
+        <p id="building-address-hint" className="-mt-3 text-xs text-stone-500">格式：A、B 或 C 栋 + 门牌号，例如 B1205。大小写均可，可写作 B 栋 1205。保存时会统一为大写格式。</p>
         <Textarea
-          label="订单备注"
+          label="订单备注（选填）"
           name="notes"
           value={formData.notes}
           onChange={(event) => updateField("notes", event.target.value)}
-          placeholder="请注明楼栋（A、B 或 C 栋）和门牌号，例如 B 栋 305 室。"
+          placeholder="如有商品替代偏好或其他需求，可在此备注。"
         />
       </div>
 

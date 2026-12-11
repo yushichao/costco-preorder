@@ -65,6 +65,8 @@ export function parseCheckoutFormData(value: unknown): CheckoutFormData | null {
     !input.customerName.trim() ||
     typeof input.phone !== "string" ||
     !/^[0-9+()\-\s]{8,20}$/.test(input.phone.trim()) ||
+    typeof input.address !== "string" ||
+    !/^[abc]\s*栋?\s*\d{1,5}$/i.test(input.address.trim()) ||
     typeof input.notes !== "string" ||
     input.notes.length > 300
   ) {
@@ -73,7 +75,7 @@ export function parseCheckoutFormData(value: unknown): CheckoutFormData | null {
   return {
     customerName: input.customerName.trim(),
     phone: input.phone.trim(),
-    address: "",
+    address: input.address.trim().replace(/\s*栋?\s*/i, "").toUpperCase(),
     notes: input.notes.trim(),
   };
 }

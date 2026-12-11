@@ -191,6 +191,40 @@ export async function listOrders(): Promise<Order[]> {
   );
 }
 
+export async function findCustomerOrders(phone: string) {
+  const sql = getSql();
+  const orders = await sql<OrderRow[]>`
+    select id, customer_name, phone, address, notes, total, status, created_at,
+      requested_products, purchase, paid_at
+    from public.orders
+    where regexp_replace(phone, '[^0-9]', '', 'g') = ${phone}
+    order by created_at desc
+    limit 20
+  `;
+  if (orders.length === 0) return [];
+
+  const orderIds = orders.map((order) => order.id);
+  const items = await sql<OrderItemRow[]>`
+    select order_id, product_name, quantity, subtotal
+    from public.order_items
+    where order_id = any(${orderIds})
+    order by id
+  `;
+
+  return orders.map((order) => ({
+    id: order.id,
+    createdAt: order.created_at.toISOString(),
+    status: order.status,
+    total: order.purchase?.total ?? order.total,
+    items: items.filter((item) => item.order_id === order.id).map((item) => ({
+      name: item.product_name,
+      quantity: item.quantity,
+      subtotal: item.subtotal,
+    })),
+    requestedProducts: order.requested_products.map(({name, quantity}) => ({name, quantity})),
+  }));
+}
+
 export async function updateOrderStatus(
   id: string,
   status: OrderStatus,

@@ -312,6 +312,7 @@ function OrderManager({
             <dl className="space-y-2 text-sm">
               <InfoRow label="顾客" value={order.formData.customerName} />
               <InfoRow label="电话" value={order.formData.phone} />
+              {order.formData.address ? <InfoRow label="楼栋门牌" value={order.formData.address} /> : null}
               {order.formData.notes ? (
                 <InfoRow label="备注" value={order.formData.notes} />
               ) : null}
