@@ -25,7 +25,7 @@ import { compressProductImage } from "@/lib/utils/compress-product-image";
 import { formatPrice } from "@/lib/utils/format";
 import { getProductImageUrl } from "@/lib/utils/product-image-url";
 
-type AdminTab = "orders" | "products" | "preorder";
+type AdminTab = "orders" | "products" | "popular" | "preorder";
 type OrderFilter = "all" | OrderStatus;
 type ProductFilter = "all" | CategorySlug;
 
@@ -56,6 +56,7 @@ const emptyProduct: Omit<Product, "id"> = {
   price: 0,
   stock: 0,
   categorySlug: "vegetables",
+  drinkType: null,
   unit: "",
   popular: false,
   active: true,
@@ -101,6 +102,9 @@ export function AdminDashboard({
             >
               商品（{products.length}）
             </TabButton>
+            <TabButton active={tab === "popular"} onClick={() => setTab("popular")}>
+              人气商品（{products.filter((product) => product.active && product.popular).length}）
+            </TabButton>
             <TabButton active={tab === "preorder"} onClick={() => setTab("preorder")}>
               接单设置
             </TabButton>
@@ -118,8 +122,84 @@ export function AdminDashboard({
         <OrderManager orders={orders} setOrders={setOrders} products={products} setProducts={setProducts} />
       ) : tab === "products" ? (
         <ProductManager products={products} setProducts={setProducts} />
+      ) : tab === "popular" ? (
+        <PopularProductManager products={products} setProducts={setProducts} />
       ) : null}
     </div>
+  );
+}
+
+function PopularProductManager({
+  products,
+  setProducts,
+}: {
+  products: Product[];
+  setProducts: React.Dispatch<React.SetStateAction<Product[]>>;
+}) {
+  const [query, setQuery] = useState("");
+  const [error, setError] = useState("");
+  const [savingId, setSavingId] = useState<string | null>(null);
+  const activeProducts = products.filter((product) => product.active);
+  const popularCount = activeProducts.filter((product) => product.popular).length;
+  const visibleProducts = activeProducts.filter((product) =>
+    product.name.toLowerCase().includes(query.trim().toLowerCase()),
+  );
+
+  async function togglePopular(product: Product) {
+    setSavingId(product.id);
+    setError("");
+    const updated = {...product, popular: !product.popular};
+    try {
+      const response = await fetch(`/api/admin/products/${encodeURIComponent(product.id)}`, {
+        method: "PATCH",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(updated),
+      });
+      if (!response.ok) throw new Error("更新失败，请重试");
+      const saved = await response.json() as Product;
+      setProducts((current) => current.map((item) => item.id === saved.id ? saved : item));
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "更新失败，请重试");
+    } finally {
+      setSavingId(null);
+    }
+  }
+
+  return (
+    <section className="space-y-4 rounded-3xl bg-white p-5 shadow-[0_2px_24px_rgba(0,0,0,0.06)] sm:p-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h2 className="text-lg font-semibold text-stone-900">人气商品</h2>
+          <p className="mt-1 text-sm text-stone-500">已加入首页人气展示 {popularCount} 件</p>
+        </div>
+        <label className="text-sm text-stone-600">
+          <span className="sr-only">搜索商品</span>
+          <input value={query} onChange={(event) => setQuery(event.target.value)}
+            placeholder="搜索商品" className="w-full rounded-xl border border-stone-200 px-3 py-2 outline-none focus:border-stone-400 sm:w-64" />
+        </label>
+      </div>
+      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      {visibleProducts.length ? (
+        <ul className="divide-y divide-stone-100">
+          {visibleProducts.map((product) => {
+            const imageUrl = getProductImageUrl(product.imagePath);
+            return <li key={product.id} className="flex items-center gap-3 py-3 sm:gap-4">
+              {imageUrl ? <Image src={imageUrl} alt="" width={56} height={56} className="size-14 shrink-0 rounded-xl bg-stone-50 object-contain" /> :
+                <div aria-hidden="true" className="size-14 shrink-0 rounded-xl bg-stone-100" />}
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-medium text-stone-900">{product.name}</p>
+                <p className="mt-1 text-sm text-stone-500">{formatPrice(product.price)} / {product.unit}</p>
+              </div>
+              <button type="button" disabled={savingId === product.id}
+                onClick={() => void togglePopular(product)}
+                className={`shrink-0 rounded-full px-3 py-2 text-sm font-medium transition-colors disabled:opacity-50 ${product.popular ? "bg-stone-100 text-stone-700 hover:bg-stone-200" : "bg-emerald-800 text-white hover:bg-emerald-900"}`}>
+                {savingId === product.id ? "保存中…" : product.popular ? "移出人气" : "加入人气"}
+              </button>
+            </li>;
+          })}
+        </ul>
+      ) : <p className="py-8 text-center text-sm text-stone-500">{query ? "没有找到匹配的商品" : "当前没有已上架商品"}</p>}
+    </section>
   );
 }
 
@@ -786,9 +866,11 @@ function ProductForm({
           <span>分类</span>
           <select
             value={formData.categorySlug}
-            onChange={(event) =>
-              update("categorySlug", event.target.value as CategorySlug)
-            }
+            onChange={(event) => {
+              const categorySlug = event.target.value as CategorySlug;
+              update("categorySlug", categorySlug);
+              if (categorySlug !== "drinks") update("drinkType", null);
+            }}
             className="w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 outline-none focus:border-stone-400"
           >
             {categories.map((category) => (
@@ -798,6 +880,23 @@ function ProductForm({
             ))}
           </select>
         </label>
+        {formData.categorySlug === "drinks" && (
+          <label className="space-y-2 text-sm font-medium text-stone-700">
+            <span>饮料类型</span>
+            <select
+              value={formData.drinkType ?? ""}
+              onChange={(event) => update("drinkType", event.target.value ? event.target.value as Product["drinkType"] : null)}
+              className="w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 outline-none focus:border-stone-400"
+            >
+              <option value="">未分类</option>
+              <option value="water">饮用水</option>
+              <option value="dairy">奶类饮品</option>
+              <option value="juice">果汁饮品</option>
+              <option value="sparkling">气泡与碳酸饮料</option>
+              <option value="tea-coffee">茶与咖啡</option>
+            </select>
+          </label>
+        )}
         <label className="space-y-2 text-sm font-medium text-stone-700 sm:col-span-2">
           <span>商品描述</span>
           <textarea
@@ -879,6 +978,7 @@ function omitProductId(product: Product): Omit<Product, "id"> {
     price: product.price,
     stock: product.stock,
     categorySlug: product.categorySlug,
+    drinkType: product.drinkType ?? null,
     unit: product.unit,
     popular: product.popular,
     active: product.active,

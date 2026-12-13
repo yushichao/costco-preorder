@@ -19,7 +19,7 @@ export function Footer() {
           </a>
         </nav>
         <p className="leading-relaxed text-stone-600">
-          邻里优选是独立代买服务，与 Costco 官方无隶属关系。
+          邻里优选为独立代买服务，商品信息及供货情况以实际采购为准。
         </p>
       </div>
     </footer>

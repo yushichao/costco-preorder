@@ -10,6 +10,8 @@ export type CategorySlug =
   | "prepared-food"
   | "bakery";
 
+export type DrinkType = "water" | "dairy" | "juice" | "sparkling" | "tea-coffee";
+
 export interface Category {
   id: string;
   slug: CategorySlug;
@@ -29,6 +31,7 @@ export interface Product {
   active: boolean;
   imagePath: string | null;
   categorySlug: CategorySlug;
+  drinkType: DrinkType | null;
   unit: string;
   popular?: boolean;
 }
