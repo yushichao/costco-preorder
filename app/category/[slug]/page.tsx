@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { CategoryProducts } from "@/components/product/CategoryProducts";
 import { categories, getCategoryBySlug } from "@/lib/data/categories";
 
@@ -27,6 +27,10 @@ export async function generateMetadata({ params }: CategoryPageProps) {
 
 export default async function CategoryPage({ params }: CategoryPageProps) {
   const { slug } = await params;
+  if (slug === "prepared-food") {
+    redirect("/category/seafood");
+  }
+
   const category = getCategoryBySlug(slug);
 
   if (!category) {

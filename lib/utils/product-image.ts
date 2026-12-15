@@ -7,9 +7,8 @@ const categoryGradients: Record<CategorySlug, string> = {
   drinks: "from-rose-100 via-pink-50 to-red-100",
   "instant-noodles": "from-orange-100 via-amber-50 to-yellow-100",
   seasonings: "from-stone-200 via-neutral-100 to-stone-100",
-  seafood: "from-cyan-100 via-sky-50 to-blue-100",
+  seafood: "from-cyan-100 via-amber-50 to-orange-100",
   fruits: "from-lime-100 via-yellow-50 to-orange-100",
-  "prepared-food": "from-red-100 via-orange-50 to-amber-100",
   bakery: "from-amber-100 via-orange-50 to-yellow-100",
 };
 
@@ -20,9 +19,8 @@ const categoryEmojis: Record<CategorySlug, string> = {
   drinks: "🥤",
   "instant-noodles": "🍜",
   seasonings: "🧂",
-  seafood: "🦐",
+  seafood: "🍤",
   fruits: "🍎",
-  "prepared-food": "🍱",
   bakery: "🥐",
 };
 

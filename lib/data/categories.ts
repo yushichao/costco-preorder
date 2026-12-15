@@ -20,18 +20,10 @@ export const categories: Category[] = [
   {
     id: "cat-seafood",
     slug: "seafood",
-    name: "海鲜",
-    nameJa: "海鮮",
-    description: "鲜鱼、虾蟹、贝类",
-    emoji: "🦐",
-  },
-  {
-    id: "cat-prepared-food",
-    slug: "prepared-food",
-    name: "熟食",
-    nameJa: "惣菜",
-    description: "即食卤味、烧腊、凉菜",
-    emoji: "🍱",
+    name: "海鲜与熟食",
+    nameJa: "海鮮・惣菜",
+    description: "鲜鱼虾贝、烤制熟食与即食美味",
+    emoji: "🍤",
   },
   {
     id: "cat-frozen",

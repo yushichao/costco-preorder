@@ -7,10 +7,10 @@ export type CategorySlug =
   | "seasonings"
   | "seafood"
   | "fruits"
-  | "prepared-food"
   | "bakery";
 
 export type DrinkType = "water" | "dairy" | "juice" | "sparkling" | "tea-coffee";
+export type SeafoodType = "seafood" | "prepared-food";
 
 export interface Category {
   id: string;
@@ -32,6 +32,7 @@ export interface Product {
   imagePath: string | null;
   categorySlug: CategorySlug;
   drinkType: DrinkType | null;
+  seafoodType: SeafoodType | null;
   unit: string;
   popular?: boolean;
 }

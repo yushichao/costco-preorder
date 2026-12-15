@@ -1,5 +1,5 @@
 import { isCostcoProductImage } from "@/lib/utils/product-image-url";
-import type { CategorySlug, CheckoutFormData, DrinkType, Product } from "@/lib/types";
+import type { CategorySlug, CheckoutFormData, DrinkType, Product, SeafoodType } from "@/lib/types";
 
 const categorySlugs = new Set<CategorySlug>([
   "vegetables",
@@ -10,7 +10,6 @@ const categorySlugs = new Set<CategorySlug>([
   "seasonings",
   "seafood",
   "fruits",
-  "prepared-food",
   "bakery",
 ]);
 
@@ -20,7 +19,9 @@ export function parseProductInput(value: unknown): Omit<Product, "id"> | null {
   const categorySlug = input.categorySlug as CategorySlug;
   const imagePath = input.imagePath;
   const drinkTypes = new Set<DrinkType>(["water", "dairy", "juice", "sparkling", "tea-coffee"]);
+  const seafoodTypes = new Set<SeafoodType>(["seafood", "prepared-food"]);
   const drinkType = input.drinkType;
+  const seafoodType = input.seafoodType;
   if (
     typeof input.name !== "string" ||
     !input.name.trim() ||
@@ -34,6 +35,7 @@ export function parseProductInput(value: unknown): Omit<Product, "id"> | null {
     input.stock < 0 ||
     !categorySlugs.has(categorySlug) ||
     !(drinkType === undefined || drinkType === null || (typeof drinkType === "string" && drinkTypes.has(drinkType as DrinkType))) ||
+    !(seafoodType === undefined || seafoodType === null || (typeof seafoodType === "string" && seafoodTypes.has(seafoodType as SeafoodType))) ||
     typeof input.unit !== "string" ||
     !input.unit.trim() ||
     typeof input.active !== "boolean" ||
@@ -54,6 +56,7 @@ export function parseProductInput(value: unknown): Omit<Product, "id"> | null {
     stock: input.stock,
     categorySlug: categorySlug === "fruits" ? "vegetables" : categorySlug,
     drinkType: categorySlug === "drinks" ? (drinkType as DrinkType | null | undefined) ?? null : null,
+    seafoodType: categorySlug === "seafood" ? (seafoodType as SeafoodType | null | undefined) ?? null : null,
     unit: input.unit.trim(),
     popular: Boolean(input.popular),
     active: input.active,

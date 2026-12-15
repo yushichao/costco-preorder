@@ -44,8 +44,7 @@ const productFilterCategories: { value: CategorySlug; label: string }[] = [
   { value: "drinks", label: "饮料" },
   { value: "instant-noodles", label: "方便面" },
   { value: "seasonings", label: "调味料" },
-  { value: "seafood", label: "海鲜" },
-  { value: "prepared-food", label: "熟食" },
+  { value: "seafood", label: "海鲜与熟食" },
   { value: "bakery", label: "面包糕点" },
 ];
 
@@ -57,6 +56,7 @@ const emptyProduct: Omit<Product, "id"> = {
   stock: 0,
   categorySlug: "vegetables",
   drinkType: null,
+  seafoodType: null,
   unit: "",
   popular: false,
   active: true,
@@ -870,6 +870,8 @@ function ProductForm({
               const categorySlug = event.target.value as CategorySlug;
               update("categorySlug", categorySlug);
               if (categorySlug !== "drinks") update("drinkType", null);
+              if (categorySlug !== "seafood") update("seafoodType", null);
+              else update("seafoodType", formData.seafoodType ?? "seafood");
             }}
             className="w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 outline-none focus:border-stone-400"
           >
@@ -894,6 +896,20 @@ function ProductForm({
               <option value="juice">果汁饮品</option>
               <option value="sparkling">气泡与碳酸饮料</option>
               <option value="tea-coffee">茶与咖啡</option>
+            </select>
+          </label>
+        )}
+        {formData.categorySlug === "seafood" && (
+          <label className="space-y-2 text-sm font-medium text-stone-700">
+            <span>商品子分类</span>
+            <select
+              value={formData.seafoodType ?? ""}
+              onChange={(event) => update("seafoodType", event.target.value ? event.target.value as Product["seafoodType"] : null)}
+              className="w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 outline-none focus:border-stone-400"
+            >
+              <option value="">未分类</option>
+              <option value="seafood">海鲜</option>
+              <option value="prepared-food">熟食</option>
             </select>
           </label>
         )}
@@ -979,6 +995,7 @@ function omitProductId(product: Product): Omit<Product, "id"> {
     stock: product.stock,
     categorySlug: product.categorySlug,
     drinkType: product.drinkType ?? null,
+    seafoodType: product.seafoodType ?? null,
     unit: product.unit,
     popular: product.popular,
     active: product.active,

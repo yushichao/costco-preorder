@@ -11,6 +11,7 @@ interface ProductRow {
   stock: number;
   category_slug: CategorySlug;
   drink_type: Product["drinkType"];
+  seafood_type: Product["seafoodType"];
   unit: string;
   popular: boolean;
   active: boolean;
@@ -27,6 +28,7 @@ function mapProduct(row: ProductRow): Product {
     stock: row.stock,
     categorySlug: row.category_slug === "fruits" ? "vegetables" : row.category_slug,
     drinkType: row.drink_type ?? null,
+    seafoodType: row.seafood_type ?? null,
     unit: row.unit,
     popular: row.popular,
     active: row.active,
@@ -37,7 +39,7 @@ function mapProduct(row: ProductRow): Product {
 export async function getProductById(id: string): Promise<Product | null> {
   const sql = getSql();
   const [row] = await sql<ProductRow[]>`
-    select id, name, name_ja, description, price, stock, category_slug, drink_type,
+    select id, name, name_ja, description, price, stock, category_slug, drink_type, seafood_type,
       unit, popular, active, image_path
     from public.products
     where id = ${id}
@@ -48,7 +50,7 @@ export async function getProductById(id: string): Promise<Product | null> {
 export async function listPublicProducts(): Promise<Product[]> {
   const sql = getSql();
   const rows = await sql<ProductRow[]>`
-    select id, name, name_ja, description, price, stock, category_slug, drink_type,
+    select id, name, name_ja, description, price, stock, category_slug, drink_type, seafood_type,
       unit, popular, active, image_path
     from public.products
     where active = true
@@ -60,7 +62,7 @@ export async function listPublicProducts(): Promise<Product[]> {
 export async function listAllProducts(): Promise<Product[]> {
   const sql = getSql();
   const rows = await sql<ProductRow[]>`
-    select id, name, name_ja, description, price, stock, category_slug, drink_type,
+    select id, name, name_ja, description, price, stock, category_slug, drink_type, seafood_type,
       unit, popular, active, image_path
     from public.products
     order by created_at, id
@@ -75,16 +77,16 @@ export async function createProduct(
   const id = `prod-${crypto.randomUUID()}`;
   const [row] = await sql<ProductRow[]>`
     insert into public.products (
-      id, name, name_ja, description, price, stock, category_slug, drink_type,
+      id, name, name_ja, description, price, stock, category_slug, drink_type, seafood_type,
       unit, popular, active, image_path
     ) values (
       ${id}, ${product.name}, ${product.nameJa}, ${product.description},
-      ${product.price}, ${product.stock}, ${product.categorySlug}, ${product.drinkType},
+      ${product.price}, ${product.stock}, ${product.categorySlug}, ${product.drinkType}, ${product.seafoodType},
       ${product.unit}, ${Boolean(product.popular)}, ${product.active},
       ${product.imagePath}
     )
     returning id, name, name_ja, description, price, stock, category_slug,
-      drink_type, unit, popular, active, image_path
+      drink_type, seafood_type, unit, popular, active, image_path
   `;
   return mapProduct(row);
 }
@@ -103,13 +105,14 @@ export async function updateProduct(
       stock = ${product.stock},
       category_slug = ${product.categorySlug},
       drink_type = ${product.drinkType},
+      seafood_type = ${product.seafoodType},
       unit = ${product.unit},
       popular = ${Boolean(product.popular)},
       active = ${product.active},
       image_path = ${product.imagePath}
     where id = ${id}
     returning id, name, name_ja, description, price, stock, category_slug,
-      drink_type, unit, popular, active, image_path
+      drink_type, seafood_type, unit, popular, active, image_path
   `;
   return row ? mapProduct(row) : null;
 }
