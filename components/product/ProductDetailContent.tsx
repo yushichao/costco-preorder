@@ -5,7 +5,7 @@ import { AddToCartButton } from "@/components/product/AddToCartButton";
 import { ProductImage } from "@/components/product/ProductImage";
 import { useProducts } from "@/context/ProductContext";
 import { getCategoryBySlug } from "@/lib/data/categories";
-import { formatPrice } from "@/lib/utils/format";
+import { ProductPrice } from "@/components/product/ProductPrice";
 
 export function ProductDetailContent({ id }: { id: string }) {
   const { getProduct, isHydrated } = useProducts();
@@ -58,9 +58,7 @@ export function ProductDetailContent({ id }: { id: string }) {
             </h1>
           </div>
           <div className="space-y-1">
-            <p className="text-3xl font-semibold text-stone-900">
-              {formatPrice(product.price)}
-            </p>
+            <ProductPrice price={product.price} originalPrice={product.originalPrice} size="detail" />
             <p className="text-sm text-stone-400">规格：{product.unit}</p>
             <p className="text-sm text-stone-500">剩余可接单量 {product.stock}</p>
           </div>

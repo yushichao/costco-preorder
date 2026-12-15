@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { Product } from "@/lib/types";
-import { formatPrice } from "@/lib/utils/format";
 import { AddToCartButton } from "@/components/product/AddToCartButton";
 import { ProductImage } from "@/components/product/ProductImage";
+import { ProductPrice } from "@/components/product/ProductPrice";
 
 interface ProductCardProps {
   product: Product;
@@ -22,9 +22,7 @@ export function ProductCard({ product }: ProductCardProps) {
         </div>
         <div className="mt-auto flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <p className="text-lg font-semibold text-stone-900">
-              {formatPrice(product.price)}
-            </p>
+            <ProductPrice price={product.price} originalPrice={product.originalPrice} />
             <p className="text-xs text-stone-400">{product.unit}</p>
           </div>
           <AddToCartButton product={product} size="sm" className="w-full sm:w-auto" />

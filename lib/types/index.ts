@@ -5,9 +5,11 @@ export type CategorySlug =
   | "drinks"
   | "instant-noodles"
   | "seasonings"
+  | "pantry"
   | "seafood"
   | "fruits"
-  | "bakery";
+  | "bakery"
+  | "lifestyle";
 
 export type DrinkType = "water" | "dairy" | "juice" | "sparkling" | "tea-coffee";
 export type SeafoodType = "seafood" | "prepared-food";
@@ -27,6 +29,7 @@ export interface Product {
   nameJa: string;
   description: string;
   price: number;
+  originalPrice: number | null;
   stock: number;
   active: boolean;
   imagePath: string | null;

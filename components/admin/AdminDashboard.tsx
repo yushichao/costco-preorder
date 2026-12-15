@@ -24,6 +24,7 @@ import type {
 import { compressProductImage } from "@/lib/utils/compress-product-image";
 import { formatPrice } from "@/lib/utils/format";
 import { getProductImageUrl } from "@/lib/utils/product-image-url";
+import { ProductPrice } from "@/components/product/ProductPrice";
 
 type AdminTab = "orders" | "products" | "popular" | "preorder";
 type OrderFilter = "all" | OrderStatus;
@@ -46,6 +47,7 @@ const productFilterCategories: { value: CategorySlug; label: string }[] = [
   { value: "seasonings", label: "调味料" },
   { value: "seafood", label: "海鲜与熟食" },
   { value: "bakery", label: "面包糕点" },
+  { value: "lifestyle", label: "生活好物" },
 ];
 
 const emptyProduct: Omit<Product, "id"> = {
@@ -53,6 +55,7 @@ const emptyProduct: Omit<Product, "id"> = {
   nameJa: "",
   description: "",
   price: 0,
+  originalPrice: null,
   stock: 0,
   categorySlug: "vegetables",
   drinkType: null,
@@ -188,7 +191,7 @@ function PopularProductManager({
                 <div aria-hidden="true" className="size-14 shrink-0 rounded-xl bg-stone-100" />}
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium text-stone-900">{product.name}</p>
-                <p className="mt-1 text-sm text-stone-500">{formatPrice(product.price)} / {product.unit}</p>
+                <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-stone-500"><ProductPrice price={product.price} originalPrice={product.originalPrice} /> <span>/ {product.unit}</span></div>
               </div>
               <button type="button" disabled={savingId === product.id}
                 onClick={() => void togglePopular(product)}
@@ -593,7 +596,7 @@ function ProductManager({
                       ?.name ?? product.categorySlug}
                   </td>
                   <td className="px-5 py-4 font-medium text-stone-900">
-                    {formatPrice(product.price)}
+                    <ProductPrice price={product.price} originalPrice={product.originalPrice} />
                   </td>
                   <td className="px-5 py-4">
                     <span
@@ -747,6 +750,7 @@ function ProductForm({
           description: formData.description.trim(),
           unit: formData.unit.trim(),
           price: Math.max(0, Number(formData.price)),
+          originalPrice: formData.originalPrice ? Math.max(0, Number(formData.originalPrice)) : null,
           stock: Math.max(0, Math.floor(Number(formData.stock))),
         },
         imageFile,
@@ -845,6 +849,14 @@ function ProductForm({
           value={formData.price}
           onChange={(value) => update("price", Number(value))}
           required
+        />
+        <AdminInput
+          label="原价（¥，选填）"
+          type="number"
+          min="0"
+          value={formData.originalPrice ?? ""}
+          onChange={(value) => update("originalPrice", value ? Number(value) : null)}
+          placeholder="填写后显示折扣"
         />
         <AdminInput
           label="可接单量"
@@ -992,6 +1004,7 @@ function omitProductId(product: Product): Omit<Product, "id"> {
     nameJa: product.nameJa,
     description: product.description,
     price: product.price,
+    originalPrice: product.originalPrice ?? null,
     stock: product.stock,
     categorySlug: product.categorySlug,
     drinkType: product.drinkType ?? null,

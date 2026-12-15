@@ -1,4 +1,4 @@
-import { isCostcoProductImage } from "@/lib/utils/product-image-url";
+import { isCostcoProductImage, isLocalProductImage } from "@/lib/utils/product-image-url";
 import type { CategorySlug, CheckoutFormData, DrinkType, Product, SeafoodType } from "@/lib/types";
 
 const categorySlugs = new Set<CategorySlug>([
@@ -8,9 +8,11 @@ const categorySlugs = new Set<CategorySlug>([
   "drinks",
   "instant-noodles",
   "seasonings",
+  "pantry",
   "seafood",
   "fruits",
   "bakery",
+  "lifestyle",
 ]);
 
 export function parseProductInput(value: unknown): Omit<Product, "id"> | null {
@@ -22,6 +24,7 @@ export function parseProductInput(value: unknown): Omit<Product, "id"> | null {
   const seafoodTypes = new Set<SeafoodType>(["seafood", "prepared-food"]);
   const drinkType = input.drinkType;
   const seafoodType = input.seafoodType;
+  const originalPrice = input.originalPrice;
   if (
     typeof input.name !== "string" ||
     !input.name.trim() ||
@@ -30,6 +33,7 @@ export function parseProductInput(value: unknown): Omit<Product, "id"> | null {
     typeof input.price !== "number" ||
     !Number.isInteger(input.price) ||
     input.price < 0 ||
+    !(originalPrice === undefined || originalPrice === null || (typeof originalPrice === "number" && Number.isInteger(originalPrice) && originalPrice > input.price)) ||
     typeof input.stock !== "number" ||
     !Number.isInteger(input.stock) ||
     input.stock < 0 ||
@@ -42,6 +46,7 @@ export function parseProductInput(value: unknown): Omit<Product, "id"> | null {
     !(
       imagePath === null ||
       isCostcoProductImage(imagePath) ||
+      isLocalProductImage(imagePath) ||
       (typeof imagePath === "string" &&
         /^products\/[0-9a-f-]{36}\.webp$/.test(imagePath))
     )
@@ -53,6 +58,7 @@ export function parseProductInput(value: unknown): Omit<Product, "id"> | null {
     nameJa: input.nameJa.trim(),
     description: input.description.trim(),
     price: input.price,
+    originalPrice: (originalPrice as number | null | undefined) ?? null,
     stock: input.stock,
     categorySlug: categorySlug === "fruits" ? "vegetables" : categorySlug,
     drinkType: categorySlug === "drinks" ? (drinkType as DrinkType | null | undefined) ?? null : null,
